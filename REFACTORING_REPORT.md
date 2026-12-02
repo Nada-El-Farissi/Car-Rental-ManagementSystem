@@ -1,0 +1,119 @@
+# Refactoring Report
+
+## 1. Refactoring Objectives
+
+The objective of this project is to improve the application's code while preserving its functionality by:
+
+- Identifying and eliminating code smells.
+- Applying SOLID principles.
+- Improving the architecture of the software and separation of concerns.
+- Improving code readability, maintainability and testability.
+- Reducing code duplication.
+
+## 3. Initial Code Analysis
+
+Before refactoring, we analyze the existing classes to identify design and implementation problems.
+
+### 3.1 login.java
+
+This class is responsible for displaying the login interface and authenticating users.
+
+Identified problems:
+
+- Encapsulation: the "frame" attribute is public instead of private.
+- Hardcoded credentials: the username and password are directly written in the source code, which is insecure.
+- SRP violation: authentication logic and GUI management are handled by the same class, although they have different reasons to change.
+- POLA: there are variable names such as "lblNewLabel_1" that do not clearly reflect their purpose.
+
+### 3.2 dashboard.java
+
+This class is responsible for displaying the main menu and navigating between application windows.
+
+Identified problems:
+
+- Encapsulation: the "frame" attribute is public instead of private.
+- POLA: some variable names do not clearly reflect the purpose of the GUI components.
+- Duplicated code (DRY violation): similar navigation logic is repeated in the button listeners.
+- Tight coupling: the dashboard directly creates instances of other GUI classes.
+
+### 3.3 CustomerPanel.java
+
+This class manages customer creation, searching, updating and deletion.
+
+Identified problems:
+
+- Encapsulation: the "frame" attribute is public instead of private.
+- SRP violation: GUI management and database operations are handled by the same class.
+- Long method: the "initialize()" method is too long.
+- Duplicated code (DRY violation): the code responsible for clearing input fields is repeated.
+- Hardcoded credentials: database credentials are directly written in the "Connect()" method.
+- Resource management: JDBC resources are not properly closed.
+- Poor exception handling: some SQL exceptions are ignored.
+- POLA: some variable and method names do not clearly reflect their purpose.
+
+### 3.4 CarsPanel.java
+
+This class manages car creation, searching, updating, deletion and availability.
+
+Identified problems:
+
+- Encapsulation: the "frame" attribute is public instead of private.
+- SRP violation: GUI management and database operations are handled by the same class.
+- Long method: the "initialize()" method is too long.
+- Duplicated code (DRY violation): the "Connect()" method is identical to the one in CustomerPanel.java.
+- Duplicated code (DRY violation): the code responsible for clearing input fields is repeated.
+- Hardcoded credentials: database credentials are directly written in the "Connect()" method.
+- Resource management: JDBC resources are not properly closed.
+- Poor exception handling: some SQL exceptions are ignored.
+- POLA: some variable names do not clearly reflect their purpose.
+
+### 3.5 RentPanel.java
+
+This class manages car rental operations and displays registered customers and available cars.
+
+Identified problems:
+
+- Encapsulation: the "frame" attribute is public instead of private.
+- SRP violation: GUI management, business logic and database operations are handled by the same class.
+- Long method: the "initialize()" method is too long.
+- Duplicated code (DRY violation): the "Connect()" method is identical to the one in CustomerPanel.java and CarsPanel.java.
+- Hardcoded credentials: database credentials are directly written in the "Connect()" method.
+- Resource management: JDBC resources are not properly closed.
+- POLA: some variable names do not clearly reflect their purpose.
+- Logic problem: the booking operation does not verify that the selected car is still available, it only checks the ID.
+
+## 4. Before-Refactoring Metrics
+
+The original code was analysed using MetricsReloaded in IntelliJ IDEA.
+
+### 4.1 Class Complexity
+
+![Class complexity](screenshots/before-class-complexity.png)
+
+### 4.2 Method Complexity
+
+![Method complexity](screenshots/before-method-complexity.png)
+
+### 4.3 Project Complexity
+
+![Project complexity](screenshots/before-project-complexity.png)
+
+### 4.4 Method Lines of Code
+
+![Method LOC](screenshots/before-method-loc.png)
+
+### 4.5 Class Lines of Code
+
+![Class LOC](screenshots/before-class-loc.png)
+
+### 4.6 Project Lines of Code
+
+![Project LOC](screenshots/before-project-loc.png)
+
+### 4.7 Code Duplication
+
+By manually analyzing the code, the following duplications are identified:
+
+- The same database connection method appears in three classes.
+- Input field clearing is repeated in customer and car management operations.
+- Similar navigation logic is repeated across GUI classes.

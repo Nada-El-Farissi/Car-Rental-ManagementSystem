@@ -63,23 +63,14 @@ public class CarsPanel {
 	Connection con;
 	PreparedStatement pst;
 	ResultSet rs;
- 
-	public void Connect()
-    {
-        try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            con = DriverManager.getConnection("jdbc:mysql://localhost/rentcar_db", "root","password");
-        }
-        catch (ClassNotFoundException ex) 
-        {
-          ex.printStackTrace();
-        }
-        catch (SQLException ex) 
-        {
-        	   ex.printStackTrace();
-        }
 
-    }
+	public void Connect() {
+		try {
+			con = DatabaseConnection.getConnection();
+		} catch (SQLException ex) {
+			ex.printStackTrace();
+		}
+	}
 	
 	  public void table_load()
 	    {
@@ -104,14 +95,14 @@ public class CarsPanel {
 		frame.setBounds(100, 100, 849, 549);
 		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		frame.getContentPane().setLayout(null);
-		
+
 		JScrollPane scrollPane = new JScrollPane();
 		scrollPane.setBounds(10, 57, 813, 268);
 		frame.getContentPane().add(scrollPane);
-		
+
 		table = new JTable();
 		scrollPane.setViewportView(table);
-		
+
 		JPanel panel = new JPanel();
 		panel.setBackground(Color.DARK_GRAY);
 		panel.setBorder(new TitledBorder(new EtchedBorder(EtchedBorder.LOWERED, new Color(255, 255, 255), new Color(160, 160, 160)), "Car Information", TitledBorder.LEADING, TitledBorder.TOP, null, Color.WHITE));
@@ -135,18 +126,18 @@ public class CarsPanel {
 		lblModel.setFont(new Font("Tahoma", Font.BOLD, 12));
 		lblModel.setBounds(10, 58, 47, 14);
 		panel.add(lblModel);
-		
+
 		txtModel = new JTextField();
 		txtModel.setColumns(10);
 		txtModel.setBounds(67, 56, 126, 20);
 		panel.add(txtModel);
-		
+
 		JLabel lblStatus = new JLabel("Status");
 		lblStatus.setForeground(Color.WHITE);
 		lblStatus.setFont(new Font("Tahoma", Font.BOLD, 12));
 		lblStatus.setBounds(252, 54, 47, 14);
 		panel.add(lblStatus);
-		
+
 		txtStatus = new JTextField();
 		txtStatus.setColumns(10);
 		txtStatus.setBounds(309, 52, 126, 20);

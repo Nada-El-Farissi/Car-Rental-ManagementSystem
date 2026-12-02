@@ -117,3 +117,24 @@ By manually analyzing the code, the following duplications are identified:
 - The same database connection method appears in three classes.
 - Input field clearing is repeated in customer and car management operations.
 - Similar navigation logic is repeated across GUI classes.
+
+
+## 6. Refactoring Process
+
+### 6.1 Centralizing Database Connections
+
+Problems addressed:
+- Duplicated database connection code (DRY violation).
+- SRP violation.
+- Hardcoded database credentials.
+
+Changes made:
+- Created a new class named DatabaseConnection.
+- Centralized the database connection logic in the static "getConnection()" method.
+- Replaced the duplicated connection implementations in CustomerPanel, CarsPanel and RentPanel with a call to this method.
+- Externalized database credentials using environment variables (DB_USER and DB_PASSWORD).
+- Removed the unnecessary explicit JDBC driver loading.
+
+Testing:
+All three panels were opened successfully before and after refactoring.
+

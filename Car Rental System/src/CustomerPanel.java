@@ -56,23 +56,14 @@ public class CustomerPanel {
 	Connection con;
 	PreparedStatement pst;
 	ResultSet rs;
- 
-	public void Connect()
-    {
-        try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            con = DriverManager.getConnection("jdbc:mysql://localhost/rentcar_db", "root","password");
-        }
-        catch (ClassNotFoundException ex) 
-        {
-          ex.printStackTrace();
-        }
-        catch (SQLException ex) 
-        {
-        	   ex.printStackTrace();
-        }
 
-    }
+	public void Connect() {
+		try {
+			con = DatabaseConnection.getConnection();
+		} catch (SQLException ex) {
+			ex.printStackTrace();
+		}
+	}
 	
 	  public void table_load()
 	    {

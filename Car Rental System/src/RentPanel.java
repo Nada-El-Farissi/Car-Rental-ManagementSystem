@@ -61,23 +61,14 @@ public class RentPanel {
 	private JLabel lblNewLabel_1;
 	private JLabel lblNewLabel_2;
 	private JButton btnNewButton_1;
- 
-	public void Connect()
-    {
-        try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            con = DriverManager.getConnection("jdbc:mysql://localhost/rentcar_db", "root","password");
-        }
-        catch (ClassNotFoundException ex) 
-        {
-          ex.printStackTrace();
-        }
-        catch (SQLException ex) 
-        {
-        	   ex.printStackTrace();
-        }
 
-    }
+	public void Connect() {
+		try {
+			con = DatabaseConnection.getConnection();
+		} catch (SQLException ex) {
+			ex.printStackTrace();
+		}
+	}
 	
 	  public void tablecust_load()
 	    {

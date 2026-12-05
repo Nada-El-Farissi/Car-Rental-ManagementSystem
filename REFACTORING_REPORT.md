@@ -187,3 +187,37 @@ Testing:
 - Applied TDD to the authentication service.
 - All four JUnit tests passed.
 - Manual integration testing of the login interface, authentication service and database was performed.
+
+
+### 6.4 Separating Customer Database Operations from the GUI
+
+Problems addressed:
+- SRP violation: GUI management and database operations were handled by the same class.
+- Improper management of JDBC resources.
+- Duplicated code for clearing input fields.
+- Dependency on the rs2xml library.
+
+Changes made:
+- Created a Customer model to encapsulate customer data.
+- Created a CustomerRepository interface and its MySQLCustomerRepository implementation.
+- Moved all customer SQL operations outside CustomerPanel.
+- Used try-with-resources to automatically close JDBC resources.
+- Replaced DbUtils with the standard Java Swing DefaultTableModel.
+- Extracted the repeated field-clearing code into a clearFields() method.
+- Removed unnecessary JDBC attributes and the Connect() method from CustomerPanel.
+
+Principles applied:
+- Single Responsibility Principle (SRP).
+- Dependency Inversion Principle (DIP).
+- Repository design pattern.
+- Encapsulation.
+- DRY principle.
+- Extract Method refactoring technique.
+
+Testing:
+- All four existing authentication unit tests passed.
+- Customer creation, search, update, deletion and display were manually tested successfully.
+- Created a separate test database named rentcar_test_db to isolate test data from application data.
+- Made the database URL configurable through the optional DB_URL environment variable.
+- Added two integration tests covering customer retrieval, creation, search, update and deletion.
+- All six automated tests passed successfully.

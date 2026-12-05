@@ -80,4 +80,36 @@ Administrator setup is only required when creating an account, not every time th
 
 -*A project by Aivan Tuquero*
 
+## Running Automated Tests
+
+The project uses JUnit for unit and integration testing.
+
+### Unit tests
+
+Run the following command from the project root:
+
+`mvn test`
+
+Database integration tests are skipped if the test database is not configured.
+
+### Integration tests
+
+1. Create a separate MySQL database named `rentcar_test_db`.
+2. Import `Car Rental System/database/dumpFile.sql` into this database.
+3. Configure the following environment variables in the terminal:
+
+   - `DB_URL=jdbc:mysql://localhost/rentcar_test_db`
+   - `DB_USER`: your MySQL username.
+   - `DB_PASSWORD`: your MySQL password.
+
+4. Run `mvn test`.
+
+The separate test database prevents automated tests from modifying actual application data.
+
+### Test results
+
+- Authentication unit tests: 4 passed.
+- Customer repository integration tests: 2 passed.
+- Total: 6 tests passed, with no failures or errors when the test database was configured.
+
 

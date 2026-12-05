@@ -1,11 +1,12 @@
 import java.awt.EventQueue;
-import java.sql.*;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.border.TitledBorder;
 
-import net.proteanit.sql.DbUtils;
+import java.util.Optional;
+
+import javax.swing.table.DefaultTableModel;
 
 import java.awt.Color;
 import javax.swing.border.EtchedBorder;
@@ -30,6 +31,8 @@ public class CustomerPanel {
 	private JTextField txtAddress;
 	private JTextField txtId;
 	private JTable table;
+	private final CustomerRepository repository =
+			new MySQLCustomerRepository();
 
 	/**
 	 * Launch the application.
@@ -49,35 +52,30 @@ public class CustomerPanel {
 	
 	public CustomerPanel() {
 		initialize();
-		Connect();
 		table_load();
 	}
-	
-	Connection con;
-	PreparedStatement pst;
-	ResultSet rs;
 
-	public void Connect() {
-		try {
-			con = DatabaseConnection.getConnection();
-		} catch (SQLException ex) {
-			ex.printStackTrace();
+
+	public void table_load() {
+		DefaultTableModel model = new DefaultTableModel(
+				new String[]{"Customer ID", "Name", "Contact", "Address"}, 0);
+
+		for (Customer customer : repository.findAll()) {
+			model.addRow(new Object[]{
+					customer.getId(),
+					customer.getName(),
+					customer.getContact(),
+					customer.getAddress()
+			});
 		}
+
+		table.setModel(model);
 	}
-	
-	  public void table_load()
-	    {
-	    	try 
-	    	{
-		    pst = con.prepareStatement("select custid as Customer_id, name, contact, address from customers");
-		    rs = pst.executeQuery();
-		    table.setModel(DbUtils.resultSetToTableModel(rs));
-		} 
-	    	catch (SQLException e) 
-	    	 {
-	    		e.printStackTrace();
-		  } 
-	    }
+	private void clearFields() {
+		txtName.setText("");
+		txtContact.setText("");
+		txtAddress.setText("");
+	}
 
 	/**
 	 * Initialize the contents of the frame.
@@ -141,21 +139,16 @@ public class CustomerPanel {
 				address = txtAddress.getText();
 				
 				 try {
-						pst = con.prepareStatement("insert into customers(name,contact,address)values(?,?,?)");
-						pst.setString(1, name);
-						pst.setString(2, contact);
-						pst.setString(3, address);
-						pst.executeUpdate();
-						JOptionPane.showMessageDialog(null, "Record Addedddd!!!!!");
+					    Customer customer = new Customer(0, name, contact, address);
+						repository.save(customer);
+						JOptionPane.showMessageDialog(null, "Record Added!!");
 						table_load();
-							           
-						txtName.setText("");
-						txtContact.setText("");
-						txtAddress.setText("");
+
+					    clearFields();
 						txtName.requestFocus();
 					   }
 				 
-					catch (SQLException e1) 
+					catch (IllegalStateException e1)
 				        {
 										
 					e1.printStackTrace();
@@ -166,10 +159,6 @@ public class CustomerPanel {
 				
 			}
 		});
-		
-		
-		
-		
 		
 		
 		saveBtn.setForeground(new Color(255, 255, 255));
@@ -188,48 +177,29 @@ public class CustomerPanel {
 		txtId.addKeyListener(new KeyAdapter() {
 			@Override
 			public void keyReleased(KeyEvent e) {
-				
-				
-				 try {
-			          
-			                String id = txtId.getText();
+				try {
+					int id = Integer.parseInt(txtId.getText());
 
-			                pst = con.prepareStatement("select name, contact, address from customers where custid = ?");
-			                pst.setString(1, id);
-			                ResultSet rs = pst.executeQuery();
+					Optional<Customer> result = repository.findById(id);
 
-			            if(rs.next()==true)
-			            {
-			              
-			                String name = rs.getString(1);
-			                String contact = rs.getString(2);
-			                String address = rs.getString(3);
-			                
-			                txtName.setText(name);
-			                txtContact.setText(contact);
-			                txtAddress.setText(address);
-			                
-			                
-			            }   
-			            else
-			            {
-			            	txtName.setText("");
-			            	txtContact.setText("");
-			                txtAddress.setText("");
-			                 
-			            }
-			            
+					if (result.isPresent()) {
+						Customer customer = result.get();
 
-
-			        } 
-				
-				 catch (SQLException ex) {
-			           
-			        }
-				
-				
-				
-				
+						txtName.setText(customer.getName());
+						txtContact.setText(customer.getContact());
+						txtAddress.setText(customer.getAddress());
+					} else {
+						txtName.setText("");
+						txtContact.setText("");
+						txtAddress.setText("");
+					}
+				} catch (NumberFormatException ex) {
+					txtName.setText("");
+					txtContact.setText("");
+					txtAddress.setText("");
+				} catch (IllegalStateException ex) {
+					JOptionPane.showMessageDialog(null, "Unable to search customer");
+				}
 			}
 		});
 		txtId.setBounds(21, 38, 151, 20);
@@ -251,10 +221,7 @@ public class CustomerPanel {
 				custid  = txtId.getText();
 				
 				 try {
-						pst = con.prepareStatement("delete from customers where custid =?");
-				
-			            pst.setString(1, custid);
-			            pst.executeUpdate();
+					    repository.delete(Integer.parseInt(custid));
 			            JOptionPane.showMessageDialog(null, "Record Deleted");
 			            table_load();
 			           
@@ -263,11 +230,12 @@ public class CustomerPanel {
 			            txtAddress.setText("");
 			            txtName.requestFocus();
 					}
-			
-			        catch (SQLException e1) {
-						
-						e1.printStackTrace();
-					}
+
+				 catch (NumberFormatException e1) {
+					 JOptionPane.showMessageDialog(null, "Invalid customer ID");
+				 } catch (IllegalStateException e1) {
+					 JOptionPane.showMessageDialog(null, "Unable to delete customer");
+				 }
 						
 			}
 		});
@@ -288,12 +256,8 @@ public class CustomerPanel {
 				custId  = txtId.getText();
 				
 				 try {
-						pst = con.prepareStatement("update customers set name= ?,contact=?,address=? where custid =?");
-						pst.setString(1, name);
-			            pst.setString(2, contact);
-			            pst.setString(3, address);
-			            pst.setString(4, custId);
-			            pst.executeUpdate();
+						 Customer customer = new Customer(Integer.parseInt(custId), name, contact, address);
+						 repository.update(customer);
 			            JOptionPane.showMessageDialog(null, "Record Updated!");
 			            table_load();
 			           
@@ -302,12 +266,12 @@ public class CustomerPanel {
 			            txtAddress.setText("");
 			            txtName.requestFocus();
 					}
- 
-		            catch (SQLException e1) {
-						
-						e1.printStackTrace();
-					}
-				
+
+				 catch (NumberFormatException e1) {
+					 JOptionPane.showMessageDialog(null, "Invalid customer ID");
+				 } catch (IllegalStateException e1) {
+					 JOptionPane.showMessageDialog(null, "Unable to update customer");
+				 }
 				
 			}
 		});

@@ -221,3 +221,22 @@ Testing:
 - Made the database URL configurable through the optional DB_URL environment variable.
 - Added two integration tests covering customer retrieval, creation, search, update and deletion.
 - All six automated tests passed successfully.
+
+### 6.5 Continuous Integration with GitHub Actions
+
+Objectives:
+- Automate the build and testing process.
+- Detect regressions early.
+- Verify that the project builds independently of the local development environment.
+
+Changes made:
+- Created a GitHub Actions workflow in `.github/workflows/ci.yml`.
+- Configured automatic execution on pushes to main and pull requests targeting main.
+- Configured Java 17 and Maven.
+- Introduced a temporary MySQL Docker container for integration testing.
+- Automated test database initialization and execution of unit and integration tests.
+
+Verification:
+The first workflow execution completed successfully in 50 seconds. All six automated tests passed, with zero failures, errors or skipped tests.
+
+![Successful CI execution](screenshots/ci-build-success.png)

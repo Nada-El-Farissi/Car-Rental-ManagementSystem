@@ -113,3 +113,18 @@ The separate test database prevents automated tests from modifying actual applic
 - Total: 6 tests passed, with no failures or errors when the test database was configured.
 
 
+## Continuous Integration
+
+The project uses GitHub Actions to automatically build and test the application on every push to the main branch and every pull request targeting main.
+
+The pipeline:
+- Configures Java 17.
+- Starts an isolated MySQL container.
+- Initializes the test database.
+- Builds the application using Maven.
+- Executes unit and integration tests.
+
+The initial pipeline execution completed successfully, with all six automated tests passing.
+
+The workflow configuration is available in `.github/workflows/ci.yml`.
+

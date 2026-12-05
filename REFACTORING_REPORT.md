@@ -240,3 +240,30 @@ Verification:
 The first workflow execution completed successfully in 50 seconds. All six automated tests passed, with zero failures, errors or skipped tests.
 
 ![Successful CI execution](screenshots/ci-build-success.png)
+
+
+### 6.6 Database Containerization with Docker
+
+Objectives:
+- Simplify database installation and configuration.
+- Provide a consistent and reproducible database environment.
+- Reduce dependencies on local MySQL installations.
+
+Changes made:
+- Created a docker-compose.yml configuration using MySQL 8.4.
+- Automated database initialization using the existing SQL script.
+- Configured a persistent Docker volume.
+- Externalized database credentials using a .env file.
+- Updated .gitignore to exclude the .env file.
+- Configured port 3307 to avoid conflicts with existing local MySQL installations.
+
+Design choice:
+Only the database was containerized because the Java Swing application requires a desktop graphical environment.
+
+The existing configurable database connection was reused without additional Java code modifications.
+
+Verification:
+- The MySQL container was successfully started.
+- The application successfully connected to the containerized database.
+- Authentication and management panel access were verified.
+- The administrator account remained available after removing and recreating the container, confirming data persistence.

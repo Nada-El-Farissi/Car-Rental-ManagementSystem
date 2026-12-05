@@ -128,3 +128,34 @@ The initial pipeline execution completed successfully, with all six automated te
 
 The workflow configuration is available in `.github/workflows/ci.yml`.
 
+## Alternative Database Setup Using Docker
+
+The project supports running MySQL inside a Docker container.
+
+Prerequisites:
+- Docker Desktop
+- Docker Compose
+
+1. Copy the `.env.example` file to a new file named `.env` at the project root:
+   ```bash
+   cp .env.example .env
+   ```
+   Replace the placeholder values with your chosen passwords.
+   The `.env` file is excluded from Git to protect database credentials.
+2. Start the database using `docker compose up -d`.
+
+3. Configure the following environment variables in the IntelliJ run configurations for `AdminSetup` and `login`:
+
+   - `DB_URL=jdbc:mysql://localhost:3307/rentcar_db`
+   - `DB_USER=carrental`
+   - `DB_PASSWORD`: the value of MYSQL_PASSWORD defined in `.env`.
+
+4. Run `AdminSetup.java` once to create an administrator account.
+
+5. Run `login.java` to use the application normally.
+
+The database and its tables are automatically initialized during the first container startup.
+
+To stop and remove the container, run `docker compose down`. Database records are preserved through a persistent Docker volume.
+
+Do not use `docker compose down -v` unless you intentionally want to delete the stored database data.

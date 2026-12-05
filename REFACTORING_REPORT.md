@@ -161,4 +161,29 @@ Changes made:
 
 Testing:
 All three panels were opened successfully before and after refactoring.
- 
+
+### 6.3 Refactoring Authentication
+
+Problems addressed:
+- SRP violation: authentication logic was directly implemented in the GUI.
+- Hardcoded login credentials.
+
+Changes made:
+- Created an AuthenticationService class responsible for verifying credentials.
+- Created a UserRepository interface and its MySQLUserRepository implementation.
+- Added a "users" table to the database.
+- Integrated BCrypt to store hashed passwords instead of plain text passwords.
+- Created an AdminSetup utility for initial administrator account creation.
+- Updated login.java to delegate authentication to AuthenticationService.
+
+Principles applied:
+- Single Responsibility Principle (SRP).
+- Dependency Inversion Principle (DIP).
+- Dependency Injection.
+- Repository design pattern.
+- Reuse principle through the BCrypt library.
+
+Testing:
+- Applied TDD to the authentication service.
+- All four JUnit tests passed.
+- Manual integration testing of the login interface, authentication service and database was performed.

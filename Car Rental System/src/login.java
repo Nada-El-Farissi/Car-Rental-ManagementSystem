@@ -1,5 +1,4 @@
 import java.awt.EventQueue;
-
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -13,16 +12,18 @@ import java.awt.Color;
 
 public class login {
 
-	public JFrame frame;
-	private JTextField txtusername;
-	private JTextField txtpassword;
-
+	public JFrame frame; //this is the login window itself (!!public)
+	private JTextField txtusername; //the text field where the user enters their username
+	private JTextField txtpassword;//password field
+	private final AuthenticationService authService =
+			new AuthenticationService(new MySQLUserRepository());
 	/**
 	 * Launch the application.
 	 */
 	public static void main(String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			public void run() {
+		EventQueue.invokeLater(
+				new Runnable() {
+					public void run() {
 				try {
 					login window = new login();
 					window.frame.setVisible(true);
@@ -48,13 +49,13 @@ public class login {
 		frame.getContentPane().setBackground(Color.DARK_GRAY);
 		frame.setBounds(100, 100, 449, 381);
 		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		frame.getContentPane().setLayout(null);
+		frame.getContentPane().setLayout(null); //this disables the layout manager so we can manually position every component
 		
 		
 		JLabel lblNewLabel = new JLabel("Car Rental System Login");
 		lblNewLabel.setForeground(Color.WHITE);
 		lblNewLabel.setFont(new Font("Tahoma", Font.BOLD, 19));
-		lblNewLabel.setBounds(87, 52, 237, 23);
+		lblNewLabel.setBounds(87, 52, 237, 23); //manually positioning the component
 		frame.getContentPane().add(lblNewLabel);
 		
 		JLabel lblNewLabel_1 = new JLabel("Username");
@@ -87,8 +88,8 @@ public class login {
 				
 				username = txtusername.getText();
 				password = txtpassword.getText();
-				
-				if(username.equals("admin") && password.equals("admin")) {
+
+				if (authService.authenticate(username, password)) {
 					
 					dashboard dashb = new dashboard();
 					dashb.frame.setVisible(true);

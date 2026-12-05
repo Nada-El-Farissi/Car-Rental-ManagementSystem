@@ -31,17 +31,25 @@ Clone the refactored project using: `https://github.com/Nada-El-Farissi/Car-Rent
 
 
 
-# How to use
+## How to use
 
+### Initial administrator setup
 
-1. Run login.java and enter `admin` as username and password.
+For a new database installation:
 
-![image](https://user-images.githubusercontent.com/54162088/121797149-08fabf00-cc51-11eb-85cb-17bf9a5fb65f.png)
+1. Configure DB_USER and DB_PASSWORD in the IntelliJ run configuration for AdminSetup.
+2. Run `AdminSetup.java`.
+3. Choose an administrator username and a strong password.
 
->You can configure the username and password in the source code.
+The password is hashed using BCrypt before being stored in the database.
 
-2. After that, you will be greeted with a dashboard.
-     
+### Running the application
+
+1. Run `login.java`.
+2. Enter the administrator credentials created during the initial setup.
+3. After successful authentication, the dashboard opens.
+
+Administrator setup is only required when creating an account, not every time the application is launched.
      
 # Features
 

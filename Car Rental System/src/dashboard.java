@@ -62,7 +62,6 @@ public class dashboard {
 				
 				cP.frame.setVisible(true);;
 				frame.dispose();
-				
 			}
 		});
 		btnCust.setBackground(new Color(30, 144, 255));
@@ -72,10 +71,9 @@ public class dashboard {
 		frame.getContentPane().add(btnCust);
 		
 		JLabel label = new JLabel("");
-		Image img = new ImageIcon(this.getClass().getResource("/bluecar.png")).getImage();
+		Image img = new ImageIcon(this.getClass().getResource("/img/bluecar.png")).getImage();
 		Image newImage = img.getScaledInstance(325, 300, Image.SCALE_DEFAULT);
 		label.setIcon(new ImageIcon(newImage));
-		
 		label.setBounds(185, 103, 331, 290);
 		frame.getContentPane().add(label);
 		

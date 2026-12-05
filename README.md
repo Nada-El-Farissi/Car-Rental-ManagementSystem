@@ -20,11 +20,14 @@ Clone the refactored project using: `https://github.com/Nada-El-Farissi/Car-Rent
 
    The database connection is now managed by the DatabaseConnection class. No modification of the Java source code is required.
 
-3. Import the `mysql-connector-java-8.0.25.jar` and `rs2xml.jar` located at the folder called `dependencies` on Java Build Path as Libraries in Classpath.
-        ![image](https://user-images.githubusercontent.com/54162088/121796911-49593d80-cc4f-11eb-8eb5-a22ebd9117f7.png)
-        >Your build path should now look like this.
 
-4. Done
+3. Make sure Java 17 and Maven are installed.
+
+4. Open the project in IntelliJ IDEA and load it as a Maven project using the `pom.xml` file.
+
+5. Run `mvn compile` from the project root to build the application.
+
+   Maven manages the project dependencies, except for the existing rs2xml library, which is temporarily referenced from the dependencies folder.
 
 
 

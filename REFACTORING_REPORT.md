@@ -121,7 +121,31 @@ By manually analyzing the code, the following duplications are identified:
 
 ## 6. Refactoring Process
 
-### 6.1 Centralizing Database Connections
+
+### 6.1 Migration to Maven
+
+Objective:
+- Standardize the build process.
+- Simplify dependency management.
+- Prepare the project for automated testing and CI/CD.
+
+Changes made:
+- Created a "pom.xml" file.
+- Configured Java 17 and the existing project dependencies.
+- Added JUnit for automated testing.
+- Preserved the existing source directory structure.
+- Created a ".gitignore" file to exclude generated files and local IDE configurations.
+
+Design choice:
+The rs2xml library is temporarily referenced as a local dependency to preserve the existing functionality during the migration.
+
+Verification:
+Both "mvn compile" and "mvn test" completed successfully. No automated tests have been implemented yet.
+
+The application was also launched successfully after the Maven migration.
+
+
+### 6.2 Centralizing Database Connections
 
 Problems addressed:
 - Duplicated database connection code (DRY violation).
@@ -137,4 +161,4 @@ Changes made:
 
 Testing:
 All three panels were opened successfully before and after refactoring.
-
+ 

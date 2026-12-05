@@ -1,13 +1,10 @@
 import java.awt.EventQueue;
-import java.sql.*;
-
+import java.util.Optional;
 
 import javax.swing.JFrame;
 import javax.swing.JTable;
 import javax.swing.JPanel;
 import javax.swing.border.TitledBorder;
-
-import net.proteanit.sql.DbUtils;
 
 import java.awt.Color;
 import javax.swing.border.EtchedBorder;
@@ -22,6 +19,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import javax.swing.JScrollPane;
+import javax.swing.table.DefaultTableModel;
+import java.util.List;
 
 public class CarsPanel {
 
@@ -31,9 +30,10 @@ public class CarsPanel {
 	private JTextField txtModel;
 	private JTextField txtStatus;
 	private JTextField txtCost;
-	private JPanel panel_1;
+	private JPanel searchPanel;
 	private JTextField txtId;
 	private JLabel lblCarId;
+	private final CarRepository carRepository = new MySQLCarRepository();
 
 	/**
 	 * Launch the application.
@@ -56,36 +56,175 @@ public class CarsPanel {
 	 */
 	public CarsPanel() {
 		initialize();
-		Connect();
-		table_load();
+		loadCars();
 	}
 
-	Connection con;
-	PreparedStatement pst;
-	ResultSet rs;
-
-	public void Connect() {
+	public void loadCars() {
 		try {
-			con = DatabaseConnection.getConnection();
-		} catch (SQLException ex) {
-			ex.printStackTrace();
+			List<Car> cars = carRepository.findAll();
+
+			String[] columns = {
+					"carid", "brand", "model", "status",
+					"costperday", "custid", "lastrentdate",
+					"Renter's Name"
+			};
+			DefaultTableModel tableModel =new DefaultTableModel(columns, 0);
+			for (Car car : cars) {
+				tableModel.addRow(new Object[]{
+						car.getId(),
+						car.getBrand(),
+						car.getModel(),
+						car.getStatus(),
+						car.getCostPerDay(),
+						car.getCustomerId(),
+						car.getLastRentDate(),
+						car.getRenterName()
+				});
+			}
+
+			table.setModel(tableModel);
+
+		} catch (IllegalStateException e) {
+			JOptionPane.showMessageDialog(frame, e.getMessage());
 		}
 	}
-	
-	  public void table_load()
-	    {
-	    	try 
-	    	{
-		    pst = con.prepareStatement("SELECT cars.* ,customers.name AS \"Renter's Name\" FROM cars LEFT JOIN customers ON cars.custid = customers.custid;");
-		    rs = pst.executeQuery();
-		    table.setModel(DbUtils.resultSetToTableModel(rs));
-		} 
-	    	catch (SQLException e) 
-	    	 {
-	    		e.printStackTrace();
-		  } 
-	    }
-	
+	private void searchCar() {
+		try {
+			int id = Integer.parseInt(txtId.getText());
+
+			Optional<Car> result = carRepository.findById(id);
+
+			if (result.isPresent()) {
+				Car car = result.get();
+
+				txtBrand.setText(car.getBrand());
+				txtModel.setText(car.getModel());
+				txtStatus.setText(car.getStatus());
+				txtCost.setText(car.getCostPerDay() == null
+						? "" : car.getCostPerDay().toString());
+			} else {
+				clearCarFields();
+			}
+
+		} catch (NumberFormatException e) {
+			clearCarFields();
+		} catch (IllegalStateException e) {
+			JOptionPane.showMessageDialog(frame, e.getMessage());
+		}
+	}
+	private void clearCarFields() {
+		txtBrand.setText("");
+		txtModel.setText("");
+		txtStatus.setText("");
+		txtCost.setText("");
+	}
+	private void saveCar() {
+		try {
+			Car car = new Car(
+					0,
+					txtBrand.getText(),
+					txtModel.getText(),
+					txtStatus.getText(),
+					Integer.parseInt(txtCost.getText()),
+					null,
+					null
+			);
+
+			carRepository.save(car);
+
+			JOptionPane.showMessageDialog(frame, "Record Added!");
+
+			refreshAndResetForm();
+
+		} catch (NumberFormatException e) {
+			JOptionPane.showMessageDialog(frame,
+					"Please enter a valid cost per day.");
+		} catch (IllegalStateException e) {
+			JOptionPane.showMessageDialog(frame, e.getMessage());
+		}
+	}
+	private void updateCar() {
+		try {
+			int id = Integer.parseInt(txtId.getText());
+
+			Optional<Car> result = carRepository.findById(id);
+
+			if (result.isEmpty()) {
+				JOptionPane.showMessageDialog(frame, "Car not found.");
+				return;
+			}
+
+			Car car = result.get();
+
+			car.setBrand(txtBrand.getText());
+			car.setModel(txtModel.getText());
+			car.setStatus(txtStatus.getText());
+			car.setCostPerDay(Integer.parseInt(txtCost.getText()));
+
+			carRepository.update(car);
+
+			JOptionPane.showMessageDialog(frame, "Record Updated!");
+
+			refreshAndResetForm();
+
+		} catch (NumberFormatException e) {
+			JOptionPane.showMessageDialog(frame,
+					"Please enter a valid car ID and cost per day.");
+		} catch (IllegalStateException e) {
+			JOptionPane.showMessageDialog(frame, e.getMessage());
+		}
+	}
+	private void deleteCar() {
+		try {
+			int id = Integer.parseInt(txtId.getText());
+
+			if (carRepository.findById(id).isEmpty()) {
+				JOptionPane.showMessageDialog(frame, "Car not found.");
+				return;
+			}
+
+			carRepository.delete(id);
+
+			JOptionPane.showMessageDialog(frame, "Record Deleted!");
+
+			refreshAndResetForm();
+
+		} catch (NumberFormatException e) {
+			JOptionPane.showMessageDialog(frame,
+					"Please enter a valid car ID.");
+		} catch (IllegalStateException e) {
+			JOptionPane.showMessageDialog(frame, e.getMessage());
+		}
+	}
+	private void markCarAsAvailable() {
+		try {
+			int id = Integer.parseInt(txtId.getText());
+
+			if (carRepository.findById(id).isEmpty()) {
+				JOptionPane.showMessageDialog(frame, "Car not found.");
+				return;
+			}
+
+			carRepository.markAsAvailable(id);
+
+			JOptionPane.showMessageDialog(frame,
+					"The car has been successfully marked as available!");
+
+			refreshAndResetForm();
+
+		} catch (NumberFormatException e) {
+			JOptionPane.showMessageDialog(frame,
+					"Please enter a valid car ID.");
+		} catch (IllegalStateException e) {
+			JOptionPane.showMessageDialog(frame, e.getMessage());
+		}
+	}
+	private void refreshAndResetForm() {
+		loadCars();
+		clearCarFields();
+		txtId.setText("");
+		txtBrand.requestFocus();
+	}
 	/**
 	 * Initialize the contents of the frame.
 	 */
@@ -110,11 +249,11 @@ public class CarsPanel {
 		frame.getContentPane().add(panel);
 		panel.setLayout(null);
 		
-		JLabel lblNewLabel = new JLabel("Brand");
-		lblNewLabel.setFont(new Font("Tahoma", Font.BOLD, 12));
-		lblNewLabel.setForeground(Color.WHITE);
-		lblNewLabel.setBounds(10, 29, 47, 14);
-		panel.add(lblNewLabel);
+		JLabel lblBrand = new JLabel("Brand");
+		lblBrand.setFont(new Font("Tahoma", Font.BOLD, 12));
+		lblBrand.setForeground(Color.WHITE);
+		lblBrand.setBounds(10, 29, 47, 14);
+		panel.add(lblBrand);
 		
 		txtBrand = new JTextField();
 		txtBrand.setBounds(67, 27, 126, 20);
@@ -154,107 +293,39 @@ public class CarsPanel {
 		txtCost.setBounds(309, 27, 126, 20);
 		panel.add(txtCost);
 		
-		panel_1 = new JPanel();
-		panel_1.setBorder(new TitledBorder(null, "Search", TitledBorder.LEADING, TitledBorder.TOP, null, Color.WHITE));
-		panel_1.setBackground(Color.DARK_GRAY);
-		panel_1.setBounds(10, 83, 224, 71);
-		panel.add(panel_1);
-		panel_1.setLayout(null);
+		searchPanel = new JPanel();
+		searchPanel.setBorder(new TitledBorder(null, "Search", TitledBorder.LEADING, TitledBorder.TOP, null, Color.WHITE));
+		searchPanel.setBackground(Color.DARK_GRAY);
+		searchPanel.setBounds(10, 83, 224, 71);
+		panel.add(searchPanel);
+		searchPanel.setLayout(null);
 		
 		txtId = new JTextField();
 		txtId.addKeyListener(new KeyAdapter() {
 			@Override
 			public void keyReleased(KeyEvent e) {
-				
-				 try {
-			          
-		                String id = txtId.getText();
-
-		                pst = con.prepareStatement("select brand, model, status, costperday from cars where carid = ?");
-		                pst.setString(1, id);
-		                ResultSet rs = pst.executeQuery();
-
-		            if(rs.next()==true)
-		            {
-		              
-		                String brand = rs.getString(1);
-		                String model = rs.getString(2);
-		                String status = rs.getString(3);
-		                String costperday = rs.getString(4);
-		                
-		                txtBrand.setText(brand);
-						txtModel.setText(model);
-						txtStatus.setText(status);
-						txtCost.setText(costperday);
-		                
-		                
-		            }   
-		            else
-		            {
-		            	    txtBrand.setText("");
-							txtModel.setText("");
-							txtStatus.setText("");
-							txtCost.setText("");
-		                 
-		            }
-		            
-
-
-		        } 
-			
-			 catch (SQLException ex) {
-		           
-		        }
-				
+				searchCar();
 			}
 		});
+
 		txtId.setColumns(10);
 		txtId.setBounds(67, 29, 126, 20);
-		panel_1.add(txtId);
+		searchPanel.add(txtId);
 		
 		lblCarId = new JLabel("Car ID");
 		lblCarId.setForeground(Color.WHITE);
 		lblCarId.setFont(new Font("Tahoma", Font.BOLD, 12));
 		lblCarId.setBounds(10, 31, 47, 14);
-		panel_1.add(lblCarId);
+		searchPanel.add(lblCarId);
 		
 		JButton btnSave = new JButton("Save");
 		btnSave.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				
-				String brand, model, status, costperday;
-				
-				brand = txtBrand.getText();
-				model = txtModel.getText();
-				status = txtStatus.getText();
-				costperday = txtCost.getText();
-				
-				 try {
-						pst = con.prepareStatement("insert into cars(brand,model,status, costperday)values(?,?,?,?)");
-						pst.setString(1, brand);
-						pst.setString(2, model);
-						pst.setString(3, status);
-						pst.setString(4, costperday);
-						pst.executeUpdate();
-						JOptionPane.showMessageDialog(null, "Record Added!");
-						table_load();
-							           
-			            txtBrand.setText("");
-						txtModel.setText("");
-						txtStatus.setText("");
-						txtCost.setText("");
-						txtId.setText("");
-						txtBrand.requestFocus();
-					   }
-				 
-					catch (SQLException e1) 
-				        {
-										
-					e1.printStackTrace();
-					}
-				
+				saveCar();
 			}
 		});
+
+
 		btnSave.setBackground(new Color(30, 144, 255));
 		btnSave.setForeground(Color.WHITE);
 		btnSave.setBounds(244, 92, 89, 23);
@@ -263,41 +334,7 @@ public class CarsPanel {
 		JButton btnUpdate = new JButton("Update");
 		btnUpdate.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				
-				String brand, model, status, costperday, carid;
-				
-				brand = txtBrand.getText();
-				model = txtModel.getText();
-				status = txtStatus.getText();
-				costperday = txtCost.getText();
-				carid = txtId.getText();
-				
-				
-				 try {
-						pst = con.prepareStatement("update cars set brand= ?,model=?,status=?,costperday=? where carid =?");
-						pst.setString(1, brand);
-			            pst.setString(2, model);
-			            pst.setString(3, status);
-			            pst.setString(4, costperday);
-			            pst.setString(5, carid);
-			            pst.executeUpdate();
-			            JOptionPane.showMessageDialog(null, "Record Updated!");
-			            table_load();
-			           
-			            txtBrand.setText("");
-						txtModel.setText("");
-						txtStatus.setText("");
-						txtCost.setText("");
-						txtId.setText("");
-						txtBrand.requestFocus();
-					}
- 
-		            catch (SQLException e1) {
-						
-						e1.printStackTrace();
-					}
-				
-				
+				updateCar();
 			}
 		});
 		btnUpdate.setForeground(Color.WHITE);
@@ -308,34 +345,10 @@ public class CarsPanel {
 		JButton btnDelete = new JButton("Delete");
 		btnDelete.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				
-			    String carid;
-			    
-				carid  = txtId.getText();
-				
-				 try {
-						pst = con.prepareStatement("delete from cars where carid =?");
-				
-			            pst.setString(1, carid);
-			            pst.executeUpdate();
-			            JOptionPane.showMessageDialog(null, "Record Deleted");
-			            table_load();
-			           
-			            txtBrand.setText("");
-						txtModel.setText("");
-						txtStatus.setText("");
-						txtCost.setText("");
-						txtId.setText("");
-						txtBrand.requestFocus();
-					}
-			
-			        catch (SQLException e1) {
-						
-						e1.printStackTrace();
-					}
-				
+				deleteCar();
 			}
 		});
+
 		btnDelete.setForeground(Color.BLACK);
 		btnDelete.setBackground(Color.WHITE);
 		btnDelete.setBounds(343, 92, 89, 23);
@@ -357,42 +370,17 @@ public class CarsPanel {
 		btnBack.setBounds(10, 476, 89, 23);
 		frame.getContentPane().add(btnBack);
 		
-		JLabel lblNewLabel_1 = new JLabel("Manage Cars");
-		lblNewLabel_1.setForeground(Color.WHITE);
-		lblNewLabel_1.setFont(new Font("Tahoma", Font.PLAIN, 20));
-		lblNewLabel_1.setBackground(Color.BLACK);
-		lblNewLabel_1.setBounds(354, 23, 132, 23);
-		frame.getContentPane().add(lblNewLabel_1);
+		JLabel lblManageCars = new JLabel("Manage Cars");
+		lblManageCars.setForeground(Color.WHITE);
+		lblManageCars.setFont(new Font("Tahoma", Font.PLAIN, 20));
+		lblManageCars.setBackground(Color.BLACK);
+		lblManageCars.setBounds(354, 23, 132, 23);
+		frame.getContentPane().add(lblManageCars);
 		
 		JButton btnNewButton = new JButton("Mark As Available");
 		btnNewButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				
-				String carid;
-				carid = txtId.getText();
-				
-				
-				 try {
-						pst = con.prepareStatement("update cars set status=?, custid = NULL where carid =?");
-						pst.setString(1, "available");
-			            pst.setString(2, carid);
-			            pst.executeUpdate();
-			            JOptionPane.showMessageDialog(null, "The car has been successfully marked as available!");
-			            table_load();
-			           
-			            txtBrand.setText("");
-						txtModel.setText("");
-						txtStatus.setText("");
-						txtCost.setText("");
-						txtId.setText("");
-						txtBrand.requestFocus();
-					}
- 
-		            catch (SQLException e1) {
-						
-						e1.printStackTrace();
-					}
-				
+				markCarAsAvailable();
 			}
 		});
 		btnNewButton.setForeground(new Color(255, 255, 255));

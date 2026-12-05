@@ -267,3 +267,37 @@ Verification:
 - The application successfully connected to the containerized database.
 - Authentication and management panel access were verified.
 - The administrator account remained available after removing and recreating the container, confirming data persistence.
+
+### 6.7 Car Management Refactoring
+
+**Initial problems:**
+- Direct SQL operations inside the GUI.
+- Mixed presentation and data access responsibilities.
+- Duplicated code for refreshing the table and clearing input fields.
+- Long initialization method.
+- Unclear variable names.
+- Dependency on DbUtils.
+
+**Changes implemented:**
+- Introduced a mutable Car model with an immutable identifier.
+- Created the CarRepository interface and MySQLCarRepository implementation.
+- Transferred all six database operations from CarsPanel to the repository.
+- Introduced try-with-resources for database resource management.
+- Replaced DbUtils with DefaultTableModel.
+- Extracted button actions into dedicated methods.
+- Centralized form resetting and table refreshing.
+- Improved naming and input validation.
+
+**Principles and patterns applied:**
+- Single Responsibility Principle (SRP).
+- Separation of Concerns.
+- Encapsulation.
+- Don't Repeat Yourself (DRY).
+- Repository Design Pattern.
+
+**Verification:**
+Three integration tests were added to verify car retrieval, CRUD operations and rental availability management.
+
+The availability test confirms that returning a car removes the assigned renter while preserving the last rental date.
+
+All nine automated tests passed without failures, errors or skipped tests.

@@ -110,8 +110,9 @@ The separate test database prevents automated tests from modifying actual applic
 
 - Authentication unit tests: 4 passed.
 - Customer repository integration tests: 2 passed.
-- Total: 6 tests passed, with no failures or errors when the test database was configured.
-
+- Car repository integration tests: 3 passed.
+- Total: 9 tests passed, with no failures, errors
+  or skipped tests when the test database was configured.
 
 ## Continuous Integration
 

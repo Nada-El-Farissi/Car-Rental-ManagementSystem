@@ -57,7 +57,7 @@ class MySQLCarRepositoryTest {
             Car updated = repository.findById(id).orElseThrow();
 
             assertEquals(350, updated.getCostPerDay());
-            assertEquals("rented", updated.getStatus());
+            assertEquals("available", updated.getStatus());
 
             // Test availability
             repository.markAsAvailable(id);
@@ -141,6 +141,93 @@ class MySQLCarRepositoryTest {
             assertNull(available.getCustomerId());
             assertNull(available.getRenterName());
             assertEquals(rentalDate, available.getLastRentDate());
+
+        } finally {
+            if (carId != 0) {
+                repository.delete(carId);
+            }
+
+            if (customerId != 0) {
+                new MySQLCustomerRepository().delete(customerId);
+            }
+        }
+    }
+    @Test
+    void shouldBookCarAndPreventDoubleBooking()
+            throws SQLException {
+
+        assumeTrue("jdbc:mysql://localhost/rentcar_test_db"
+                .equals(System.getenv("DB_URL")));
+
+        String name = "Test-" + UUID.randomUUID();
+        int customerId = 0;
+        int carId = 0;
+
+        try (Connection con = DatabaseConnection.getConnection()) {
+
+            try (PreparedStatement pst = con.prepareStatement(
+                    "INSERT INTO customers (name) VALUES (?)",
+                    Statement.RETURN_GENERATED_KEYS)) {
+
+                pst.setString(1, name);
+                pst.executeUpdate();
+
+                try (ResultSet rs = pst.getGeneratedKeys()) {
+                    assertTrue(rs.next());
+                    customerId = rs.getInt(1);
+                }
+            }
+
+            String brand = "Test-" + UUID.randomUUID();
+
+            repository.save(new Car(
+                    0, brand, "Corolla",
+                    "available", 300, null, null
+            ));
+
+            Car car = repository.findAll().stream()
+                    .filter(c -> brand.equals(c.getBrand()))
+                    .findFirst()
+                    .orElseThrow();
+
+            carId = car.getId();
+
+            RentalService service = new RentalService(
+                    repository, new MySQLCustomerRepository());
+
+            final int cid = carId;
+            final int uid = customerId;
+
+            // Verify that the car is initially available
+            assertTrue(repository.findAvailableCars().stream()
+                    .anyMatch(c -> c.getId() == cid));
+
+            // Reject invalid customer ID
+            assertThrows(IllegalArgumentException.class,
+                    () -> service.bookCar(cid, -1));
+
+            // Successful booking
+            service.bookCar(cid, uid);
+
+            Car booked = repository.findById(cid).orElseThrow();
+
+            assertEquals("booked", booked.getStatus());
+            assertEquals(uid, booked.getCustomerId());
+            assertNotNull(booked.getLastRentDate());
+
+            // Booked car must disappear from available cars
+            assertFalse(repository.findAvailableCars().stream()
+                    .anyMatch(c -> c.getId() == cid));
+
+            // Prevent double booking
+            assertThrows(IllegalStateException.class,
+                    () -> service.bookCar(cid, uid));
+
+            // Return the car
+            repository.markAsAvailable(cid);
+
+            assertTrue(repository.findAvailableCars().stream()
+                    .anyMatch(c -> c.getId() == cid));
 
         } finally {
             if (carId != 0) {

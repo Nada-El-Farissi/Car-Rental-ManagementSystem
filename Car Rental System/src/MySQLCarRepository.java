@@ -78,19 +78,17 @@ public class MySQLCarRepository implements CarRepository {
 
     public void update(Car car) {
         String sql = """
-                UPDATE cars
-                SET brand = ?, model = ?, status = ?, costperday = ?
-                WHERE carid = ?
-                """;
-
+        UPDATE cars
+        SET brand = ?, model = ?, costperday = ?
+        WHERE carid = ?
+        """;
         try (Connection con = DatabaseConnection.getConnection();
              PreparedStatement pst = con.prepareStatement(sql)) {
 
             pst.setString(1, car.getBrand());
             pst.setString(2, car.getModel());
-            pst.setString(3, car.getStatus());
-            pst.setObject(4, car.getCostPerDay(), Types.INTEGER);
-            pst.setInt(5, car.getId());
+            pst.setObject(3, car.getCostPerDay(), Types.INTEGER);
+            pst.setInt(4, car.getId());
 
             pst.executeUpdate();
 
@@ -130,6 +128,58 @@ public class MySQLCarRepository implements CarRepository {
         } catch (SQLException e) {
             throw new IllegalStateException(
                     "Failed to mark car as available", e);
+        }
+    }
+    @Override
+    public List<Car> findAvailableCars() {
+        String sql = """
+            SELECT cars.*, customers.name AS renter_name
+            FROM cars
+            LEFT JOIN customers ON cars.custid = customers.custid
+            WHERE cars.status = 'available'
+            AND cars.custid IS NULL
+            """;
+
+        List<Car> cars = new ArrayList<>();
+
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement pst = con.prepareStatement(sql);
+             ResultSet rs = pst.executeQuery()) {
+
+            while (rs.next()) {
+                cars.add(readCar(rs));
+            }
+
+            return cars;
+
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                    "Failed to retrieve available cars", e);
+        }
+    }
+
+    @Override
+    public boolean bookCar(int carId, int customerId) {
+        String sql = """
+            UPDATE cars
+            SET custid = ?, lastrentdate = NOW(),
+                status = 'booked'
+            WHERE carid = ?
+            AND status = 'available'
+            AND custid IS NULL
+            """;
+
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement pst = con.prepareStatement(sql)) {
+
+            pst.setInt(1, customerId);
+            pst.setInt(2, carId);
+
+            return pst.executeUpdate() == 1;
+
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                    "Failed to book car", e);
         }
     }
     private Car readCar(ResultSet rs) throws SQLException {

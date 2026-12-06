@@ -301,3 +301,35 @@ Three integration tests were added to verify car retrieval, CRUD operations and 
 The availability test confirms that returning a car removes the assigned renter while preserving the last rental date.
 
 All nine automated tests passed without failures, errors or skipped tests.
+
+### 6.8 Rental Management Refactoring
+
+**Initial problems:**
+- Direct SQL operations inside RentPanel.
+- Business logic mixed with presentation logic.
+- Possibility of double booking.
+- Inconsistent rental status and customer assignment.
+- Dependency on the external rs2xml library.
+
+**Changes implemented:**
+- Introduced RentalService to manage booking rules and validation.
+- Extended CarRepository with available car retrieval and booking operations.
+- Reused CustomerRepository.
+- Prevented double booking through a conditional SQL update.
+- Prevented manual modification of rental status.
+- Separated GUI initialization into smaller methods.
+- Replaced DbUtils with DefaultTableModel.
+- Removed the rs2xml dependency from Maven and deleted its JAR file.
+
+**Principles applied:**
+- Single Responsibility Principle.
+- Dependency Inversion Principle.
+- Dependency Injection.
+- Repository Pattern.
+- Separation of Concerns.
+- Code reuse.
+
+**Verification:**
+Added an integration test covering successful booking, invalid customer ID rejection, repeated booking prevention and car return.
+
+All ten automated tests passed locally, and Maven successfully packaged the application without the rs2xml dependency.

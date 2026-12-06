@@ -6,6 +6,7 @@ public interface CarRepository {
     List<Car> findAll();
 
     Optional<Car> findById(int id);
+    List<Car> findAvailableCars();
 
     void save(Car car);
 
@@ -13,4 +14,5 @@ public interface CarRepository {
 
     void delete(int id);
     void markAsAvailable(int id);
+    boolean bookCar(int carId, int customerId);
 }

@@ -1,214 +1,204 @@
-import java.awt.EventQueue;
-import java.sql.*;
-
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-
-import java.awt.Color;
-import java.awt.Font;
-import javax.swing.JTextField;
-
-import net.proteanit.sql.DbUtils;
-
-import javax.swing.JButton;
-import javax.swing.JTable;
-import javax.swing.JPanel;
+import javax.swing.*;
 import javax.swing.border.TitledBorder;
-import javax.swing.JScrollPane;
-import java.awt.event.ActionListener;
-import java.awt.event.ActionEvent;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
 
 public class RentPanel {
 
 	public JFrame frame;
+
 	private JTextField txtCarId;
 	private JTextField txtCustId;
+	private JTable customerTable;
+	private JTable carTable;
 
-	/**
-	 * Launch the application.
-	 */
+	private final CustomerRepository customerRepository =
+			new MySQLCustomerRepository();
+
+	private final CarRepository carRepository =
+			new MySQLCarRepository();
+
+	private final RentalService rentalService =
+			new RentalService(carRepository, customerRepository);
+
 	public static void main(String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			public void run() {
-				try {
-					RentPanel window = new RentPanel();
-					window.frame.setVisible(true);
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
-			}
+		EventQueue.invokeLater(() -> {
+			RentPanel window = new RentPanel();
+			window.frame.setVisible(true);
 		});
 	}
 
-	/**
-	 * Create the application.
-	 */
 	public RentPanel() {
 		initialize();
-		Connect();
-		tablecust_load();
-		tablecars_load();
+		loadCustomers();
+		loadAvailableCars();
 	}
-	
-	Connection con;
-	PreparedStatement pst;
-	ResultSet rs;
-	private JTable tablecust;
-	private JTable tablecars;
-	private JScrollPane scrollPane;
-	private JScrollPane scrollPane_1;
-	private JLabel lblNewLabel_1;
-	private JLabel lblNewLabel_2;
-	private JButton btnNewButton_1;
 
-	public void Connect() {
+	private void loadCustomers() {
 		try {
-			con = DatabaseConnection.getConnection();
-		} catch (SQLException ex) {
-			ex.printStackTrace();
+			String[] columns = {
+					"custid", "name", "contact", "address"
+			};
+
+			DefaultTableModel model =
+					new DefaultTableModel(columns, 0);
+
+			for (Customer customer : customerRepository.findAll()) {
+				model.addRow(new Object[]{
+						customer.getId(),
+						customer.getName(),
+						customer.getContact(),
+						customer.getAddress()
+				});
+			}
+
+			customerTable.setModel(model);
+
+		} catch (IllegalStateException e) {
+			JOptionPane.showMessageDialog(frame, e.getMessage());
 		}
 	}
-	
-	  public void tablecust_load()
-	    {
-	    	try 
-	    	{
-		    pst = con.prepareStatement("SELECT * from customers");
-		    rs = pst.executeQuery();
-		    tablecust.setModel(DbUtils.resultSetToTableModel(rs));
-		} 
-	    	catch (SQLException e) 
-	    	 {
-	    		e.printStackTrace();
-		  } 
-	    }
-	  
-	  public void tablecars_load()
-	    {
-	    	try 
-	    	{
-		    pst = con.prepareStatement("SELECT carid as Car_ID, brand, model, status, costperday from cars where status = \"available\"; ");
-		    rs = pst.executeQuery();
-		    tablecars.setModel(DbUtils.resultSetToTableModel(rs));
-		} 
-	    	catch (SQLException e) 
-	    	 {
-	    		e.printStackTrace();
-		  } 
-	    }
-	  
 
-	/**
-	 * Initialize the contents of the frame.
-	 */
+	private void loadAvailableCars() {
+		try {
+			String[] columns = {
+					"Car ID", "Brand", "Model",
+					"Status", "Cost Per Day"
+			};
+
+			DefaultTableModel model =
+					new DefaultTableModel(columns, 0);
+
+			for (Car car : carRepository.findAvailableCars()) {
+				model.addRow(new Object[]{
+						car.getId(),
+						car.getBrand(),
+						car.getModel(),
+						car.getStatus(),
+						car.getCostPerDay()
+				});
+			}
+
+			carTable.setModel(model);
+
+		} catch (IllegalStateException e) {
+			JOptionPane.showMessageDialog(frame, e.getMessage());
+		}
+	}
+
+	private void bookCar() {
+		try {
+			int carId = Integer.parseInt(txtCarId.getText());
+			int customerId = Integer.parseInt(txtCustId.getText());
+
+			rentalService.bookCar(carId, customerId);
+
+			JOptionPane.showMessageDialog(
+					frame, "Successfully Booked!");
+
+			loadCustomers();
+			loadAvailableCars();
+
+			txtCarId.setText("");
+			txtCustId.setText("");
+
+		} catch (NumberFormatException e) {
+			JOptionPane.showMessageDialog(
+					frame, "Please enter valid IDs.");
+
+		} catch (IllegalArgumentException | IllegalStateException e) {
+			JOptionPane.showMessageDialog(frame, e.getMessage());
+		}
+	}
+
 	private void initialize() {
-		frame = new JFrame();
+		frame = new JFrame("Rent A Car");
 		frame.getContentPane().setBackground(Color.DARK_GRAY);
 		frame.setBounds(100, 100, 828, 527);
 		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		frame.getContentPane().setLayout(null);
-		
-		scrollPane = new JScrollPane();
-		scrollPane.setBounds(10, 48, 365, 215);
-		frame.getContentPane().add(scrollPane);
-		
-		tablecust = new JTable();
-		tablecust.setBackground(Color.WHITE);
-		scrollPane.setViewportView(tablecust);
-		
-		scrollPane_1 = new JScrollPane();
-		scrollPane_1.setBounds(405, 48, 397, 215);
-		frame.getContentPane().add(scrollPane_1);
-		
-		tablecars = new JTable();
-		scrollPane_1.setViewportView(tablecars);
-		
+
+		initializeTables();
+		initializeBookingForm();
+		initializeBackButton();
+	}
+
+	private void initializeTables() {
+		customerTable = new JTable();
+		JScrollPane customerScrollPane =
+				new JScrollPane(customerTable);
+
+		customerScrollPane.setBounds(10, 48, 365, 215);
+		frame.getContentPane().add(customerScrollPane);
+
+		carTable = new JTable();
+		JScrollPane carScrollPane =
+				new JScrollPane(carTable);
+
+		carScrollPane.setBounds(405, 48, 397, 215);
+		frame.getContentPane().add(carScrollPane);
+
+		JLabel lblCustomers = new JLabel("Registered Customers");
+		lblCustomers.setForeground(Color.WHITE);
+		lblCustomers.setBounds(110, 28, 180, 14);
+		frame.getContentPane().add(lblCustomers);
+
+		JLabel lblAvailableCars = new JLabel("Available Cars");
+		lblAvailableCars.setForeground(Color.WHITE);
+		lblAvailableCars.setBounds(550, 28, 140, 14);
+		frame.getContentPane().add(lblAvailableCars);
+	}
+
+	private void initializeBookingForm() {
 		JPanel panel = new JPanel();
-		panel.setBorder(new TitledBorder(null, "Rent A Car", TitledBorder.LEADING, TitledBorder.TOP, null, Color.WHITE));
+
+		panel.setBorder(new TitledBorder(
+				null, "Rent A Car",
+				TitledBorder.LEADING, TitledBorder.TOP,
+				null, Color.WHITE));
+
 		panel.setBackground(Color.DARK_GRAY);
-		panel.setBounds(282, 288, 217, 156);
-		frame.getContentPane().add(panel);
+		panel.setBounds(282, 288, 240, 156);
 		panel.setLayout(null);
-		
-		JLabel lblNewLabel = new JLabel("Car ID");
-		lblNewLabel.setBounds(45, 32, 46, 14);
-		panel.add(lblNewLabel);
-		lblNewLabel.setFont(new Font("Tahoma", Font.PLAIN, 13));
-		lblNewLabel.setForeground(Color.WHITE);
-		
-		JLabel lblCustomerId = new JLabel("Customer ID");
-		lblCustomerId.setBounds(10, 74, 71, 14);
-		panel.add(lblCustomerId);
-		lblCustomerId.setForeground(Color.WHITE);
-		lblCustomerId.setFont(new Font("Tahoma", Font.PLAIN, 13));
-		
-		txtCustId = new JTextField();
-		txtCustId.setBounds(101, 72, 86, 20);
-		panel.add(txtCustId);
-		txtCustId.setColumns(10);
-		
-		JButton btnNewButton = new JButton("Book now");
-		btnNewButton.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				
-				String carId, custId;
-				
-				carId = txtCarId.getText();
-				custId = txtCustId.getText();
-				
-				 try {
-						pst = con.prepareStatement("UPDATE cars SET custid = ?, lastrentdate = now(), status = \"booked\" WHERE carid = ?;");
-						pst.setString(1, custId);
-						pst.setString(2, carId);
-						pst.executeUpdate();
-						JOptionPane.showMessageDialog(null, "Successfully Booked!");
-						tablecust_load();
-						tablecars_load();
-							           
-			            txtCarId.setText("");
-						txtCustId.setText("");
-					   }
-				 
-					catch (SQLException e1) 
-				        {
-										
-					e1.printStackTrace();
-					}
-				
-			}
-		});
-		btnNewButton.setBounds(61, 122, 97, 23);
-		panel.add(btnNewButton);
-		btnNewButton.setForeground(new Color(255, 255, 255));
-		btnNewButton.setBackground(new Color(30, 144, 255));
-		
+
+		frame.getContentPane().add(panel);
+
+		JLabel lblCarId = new JLabel("Car ID");
+		lblCarId.setForeground(Color.WHITE);
+		lblCarId.setBounds(10, 32, 90, 20);
+		panel.add(lblCarId);
+
 		txtCarId = new JTextField();
-		txtCarId.setBounds(101, 30, 86, 20);
+		txtCarId.setBounds(110, 30, 110, 20);
 		panel.add(txtCarId);
-		txtCarId.setColumns(10);
-		
-		lblNewLabel_1 = new JLabel("Registered Customers");
-		lblNewLabel_1.setForeground(Color.WHITE);
-		lblNewLabel_1.setBounds(126, 28, 129, 14);
-		frame.getContentPane().add(lblNewLabel_1);
-		
-		lblNewLabel_2 = new JLabel("Available Cars");
-		lblNewLabel_2.setForeground(Color.WHITE);
-		lblNewLabel_2.setBounds(561, 28, 91, 14);
-		frame.getContentPane().add(lblNewLabel_2);
-		
-		btnNewButton_1 = new JButton("Back");
-		btnNewButton_1.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				
-				dashboard dashb = new dashboard();
-				dashb.frame.setVisible(true);
-				frame.dispose();
-				
-			}
+
+		JLabel lblCustomerId = new JLabel("Customer ID");
+		lblCustomerId.setForeground(Color.WHITE);
+		lblCustomerId.setBounds(10, 74, 95, 20);
+		panel.add(lblCustomerId);
+
+		txtCustId = new JTextField();
+		txtCustId.setBounds(110, 72, 110, 20);
+		panel.add(txtCustId);
+
+		JButton btnBook = new JButton("Book now");
+		btnBook.setForeground(Color.BLACK);
+		btnBook.setBounds(65, 122, 110, 23);
+		btnBook.addActionListener(e -> bookCar());
+		panel.add(btnBook);
+	}
+
+	private void initializeBackButton() {
+		JButton btnBack = new JButton("Back");
+		btnBack.setForeground(Color.BLACK);
+		btnBack.setBounds(10, 454, 89, 23);
+
+		btnBack.addActionListener(e -> {
+			dashboard window = new dashboard();
+			window.frame.setVisible(true);
+			frame.dispose();
 		});
-		btnNewButton_1.setBounds(10, 454, 89, 23);
-		frame.getContentPane().add(btnNewButton_1);
+
+		frame.getContentPane().add(btnBack);
 	}
 }

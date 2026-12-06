@@ -27,7 +27,8 @@ Clone the refactored project using: `https://github.com/Nada-El-Farissi/Car-Rent
 
 5. Run `mvn compile` from the project root to build the application.
 
-   Maven manages the project dependencies, except for the existing rs2xml library, which is temporarily referenced from the dependencies folder.
+   Maven manages all required project dependencies.
+   No manual JAR configuration is required.
 
 
 
@@ -110,9 +111,8 @@ The separate test database prevents automated tests from modifying actual applic
 
 - Authentication unit tests: 4 passed.
 - Customer repository integration tests: 2 passed.
-- Car repository integration tests: 3 passed.
-- Total: 9 tests passed, with no failures, errors
-  or skipped tests when the test database was configured.
+- Car and rental repository integration tests: 4 passed.
+- Total: 10 tests passed, with no failures, errors or skipped tests.
 
 ## Continuous Integration
 
@@ -126,6 +126,8 @@ The pipeline:
 - Executes unit and integration tests.
 
 The initial pipeline execution completed successfully, with all six automated tests passing.
+After the car management refactoring, the CI pipeline
+successfully executed all nine automated tests.
 
 The workflow configuration is available in `.github/workflows/ci.yml`.
 

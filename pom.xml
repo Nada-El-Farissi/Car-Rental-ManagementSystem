@@ -24,14 +24,6 @@
         </dependency>
 
         <dependency>
-            <groupId>local</groupId>
-            <artifactId>rs2xml</artifactId>
-            <version>1.0</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/dependencies/rs2xml.jar</systemPath>
-        </dependency>
-
-        <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <version>5.11.4</version>

@@ -124,7 +124,7 @@ public class CarsPanel {
 					0,
 					txtBrand.getText(),
 					txtModel.getText(),
-					txtStatus.getText(),
+					"available",
 					Integer.parseInt(txtCost.getText()),
 					null,
 					null
@@ -158,7 +158,6 @@ public class CarsPanel {
 
 			car.setBrand(txtBrand.getText());
 			car.setModel(txtModel.getText());
-			car.setStatus(txtStatus.getText());
 			car.setCostPerDay(Integer.parseInt(txtCost.getText()));
 
 			carRepository.update(car);
@@ -278,6 +277,7 @@ public class CarsPanel {
 		panel.add(lblStatus);
 
 		txtStatus = new JTextField();
+		txtStatus.setEditable(false);
 		txtStatus.setColumns(10);
 		txtStatus.setBounds(309, 52, 126, 20);
 		panel.add(txtStatus);

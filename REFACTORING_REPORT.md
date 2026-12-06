@@ -351,3 +351,12 @@ customer management, car management, rental operations
 and price validation.
 
 All 13 automated tests passed successfully.
+
+### 6.10 GUI Encapsulation and Button Visibility
+
+- Changed public JFrame attributes to private in all five GUI classes.
+- Introduced a public showWindow() method to control window visibility.
+- Replaced direct access to JFrame attributes with method calls.
+- Removed hardcoded button colors to improve compatibility with platform-specific Swing appearance.
+- Preserved existing application functionality and navigation.
+- 

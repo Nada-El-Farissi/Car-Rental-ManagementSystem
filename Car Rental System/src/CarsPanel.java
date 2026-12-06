@@ -24,7 +24,7 @@ import java.util.List;
 
 public class CarsPanel {
 
-	public JFrame frame;
+	private JFrame frame;
 	private JTable table;
 	private JTextField txtBrand;
 	private JTextField txtModel;
@@ -43,7 +43,7 @@ public class CarsPanel {
 			public void run() {
 				try {
 					CarsPanel window = new CarsPanel();
-					window.frame.setVisible(true);
+					window.showWindow();
 				} catch (Exception e) {
 					e.printStackTrace();
 				}
@@ -59,6 +59,10 @@ public class CarsPanel {
 		loadCars();
 	}
 
+	public void showWindow() {
+		frame.setVisible(true);
+	}
+
 	public void loadCars() {
 		try {
 			List<Car> cars = carRepository.findAll();
@@ -68,7 +72,9 @@ public class CarsPanel {
 					"costperday", "custid", "lastrentdate",
 					"Renter's Name"
 			};
-			DefaultTableModel tableModel =new DefaultTableModel(columns, 0);
+
+			DefaultTableModel tableModel = new DefaultTableModel(columns, 0);
+
 			for (Car car : cars) {
 				tableModel.addRow(new Object[]{
 						car.getId(),
@@ -88,6 +94,7 @@ public class CarsPanel {
 			JOptionPane.showMessageDialog(frame, e.getMessage());
 		}
 	}
+
 	private void searchCar() {
 		try {
 			int id = Integer.parseInt(txtId.getText());
@@ -112,12 +119,14 @@ public class CarsPanel {
 			JOptionPane.showMessageDialog(frame, e.getMessage());
 		}
 	}
+
 	private void clearCarFields() {
 		txtBrand.setText("");
 		txtModel.setText("");
 		txtStatus.setText("");
 		txtCost.setText("");
 	}
+
 	private void saveCar() {
 		try {
 			Car car = new Car(
@@ -143,6 +152,7 @@ public class CarsPanel {
 			JOptionPane.showMessageDialog(frame, e.getMessage());
 		}
 	}
+
 	private void updateCar() {
 		try {
 			int id = Integer.parseInt(txtId.getText());
@@ -173,6 +183,7 @@ public class CarsPanel {
 			JOptionPane.showMessageDialog(frame, e.getMessage());
 		}
 	}
+
 	private void deleteCar() {
 		try {
 			int id = Integer.parseInt(txtId.getText());
@@ -195,6 +206,7 @@ public class CarsPanel {
 			JOptionPane.showMessageDialog(frame, e.getMessage());
 		}
 	}
+
 	private void markCarAsAvailable() {
 		try {
 			int id = Integer.parseInt(txtId.getText());
@@ -218,12 +230,14 @@ public class CarsPanel {
 			JOptionPane.showMessageDialog(frame, e.getMessage());
 		}
 	}
+
 	private void refreshAndResetForm() {
 		loadCars();
 		clearCarFields();
 		txtId.setText("");
 		txtBrand.requestFocus();
 	}
+
 	/**
 	 * Initialize the contents of the frame.
 	 */
@@ -243,22 +257,32 @@ public class CarsPanel {
 
 		JPanel panel = new JPanel();
 		panel.setBackground(Color.DARK_GRAY);
-		panel.setBorder(new TitledBorder(new EtchedBorder(EtchedBorder.LOWERED, new Color(255, 255, 255), new Color(160, 160, 160)), "Car Information", TitledBorder.LEADING, TitledBorder.TOP, null, Color.WHITE));
+		panel.setBorder(new TitledBorder(
+				new EtchedBorder(
+						EtchedBorder.LOWERED,
+						new Color(255, 255, 255),
+						new Color(160, 160, 160)),
+				"Car Information",
+				TitledBorder.LEADING,
+				TitledBorder.TOP,
+				null,
+				Color.WHITE));
+
 		panel.setBounds(370, 336, 453, 163);
 		frame.getContentPane().add(panel);
 		panel.setLayout(null);
-		
+
 		JLabel lblBrand = new JLabel("Brand");
 		lblBrand.setFont(new Font("Tahoma", Font.BOLD, 12));
 		lblBrand.setForeground(Color.WHITE);
 		lblBrand.setBounds(10, 29, 47, 14);
 		panel.add(lblBrand);
-		
+
 		txtBrand = new JTextField();
 		txtBrand.setBounds(67, 27, 126, 20);
 		panel.add(txtBrand);
 		txtBrand.setColumns(10);
-		
+
 		JLabel lblModel = new JLabel("Model");
 		lblModel.setForeground(Color.WHITE);
 		lblModel.setFont(new Font("Tahoma", Font.BOLD, 12));
@@ -281,25 +305,27 @@ public class CarsPanel {
 		txtStatus.setColumns(10);
 		txtStatus.setBounds(309, 52, 126, 20);
 		panel.add(txtStatus);
-		
+
 		JLabel lblCostPerDay = new JLabel("Cost Per Day");
 		lblCostPerDay.setForeground(Color.WHITE);
 		lblCostPerDay.setFont(new Font("Tahoma", Font.BOLD, 12));
 		lblCostPerDay.setBounds(211, 31, 85, 14);
 		panel.add(lblCostPerDay);
-		
+
 		txtCost = new JTextField();
 		txtCost.setColumns(10);
 		txtCost.setBounds(309, 27, 126, 20);
 		panel.add(txtCost);
-		
+
 		searchPanel = new JPanel();
-		searchPanel.setBorder(new TitledBorder(null, "Search", TitledBorder.LEADING, TitledBorder.TOP, null, Color.WHITE));
+		searchPanel.setBorder(new TitledBorder(
+				null, "Search", TitledBorder.LEADING,
+				TitledBorder.TOP, null, Color.WHITE));
 		searchPanel.setBackground(Color.DARK_GRAY);
 		searchPanel.setBounds(10, 83, 224, 71);
 		panel.add(searchPanel);
 		searchPanel.setLayout(null);
-		
+
 		txtId = new JTextField();
 		txtId.addKeyListener(new KeyAdapter() {
 			@Override
@@ -311,13 +337,13 @@ public class CarsPanel {
 		txtId.setColumns(10);
 		txtId.setBounds(67, 29, 126, 20);
 		searchPanel.add(txtId);
-		
+
 		lblCarId = new JLabel("Car ID");
 		lblCarId.setForeground(Color.WHITE);
 		lblCarId.setFont(new Font("Tahoma", Font.BOLD, 12));
 		lblCarId.setBounds(10, 31, 47, 14);
 		searchPanel.add(lblCarId);
-		
+
 		JButton btnSave = new JButton("Save");
 		btnSave.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
@@ -325,23 +351,19 @@ public class CarsPanel {
 			}
 		});
 
-
-		btnSave.setBackground(new Color(30, 144, 255));
-		btnSave.setForeground(Color.WHITE);
 		btnSave.setBounds(244, 92, 89, 23);
 		panel.add(btnSave);
-		
+
 		JButton btnUpdate = new JButton("Update");
 		btnUpdate.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				updateCar();
 			}
 		});
-		btnUpdate.setForeground(Color.WHITE);
-		btnUpdate.setBackground(new Color(30, 144, 255));
+
 		btnUpdate.setBounds(244, 126, 89, 23);
 		panel.add(btnUpdate);
-		
+
 		JButton btnDelete = new JButton("Delete");
 		btnDelete.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
@@ -349,42 +371,35 @@ public class CarsPanel {
 			}
 		});
 
-		btnDelete.setForeground(Color.BLACK);
-		btnDelete.setBackground(Color.WHITE);
 		btnDelete.setBounds(343, 92, 89, 23);
 		panel.add(btnDelete);
-		
+
 		JButton btnBack = new JButton("Back");
 		btnBack.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				
 				dashboard dashb = new dashboard();
-				
-				dashb.frame.setVisible(true);
+				dashb.showWindow();
 				frame.dispose();
-				
 			}
 		});
-		btnBack.setForeground(Color.BLACK);
-		btnBack.setBackground(Color.WHITE);
+
 		btnBack.setBounds(10, 476, 89, 23);
 		frame.getContentPane().add(btnBack);
-		
+
 		JLabel lblManageCars = new JLabel("Manage Cars");
 		lblManageCars.setForeground(Color.WHITE);
 		lblManageCars.setFont(new Font("Tahoma", Font.PLAIN, 20));
 		lblManageCars.setBackground(Color.BLACK);
 		lblManageCars.setBounds(354, 23, 132, 23);
 		frame.getContentPane().add(lblManageCars);
-		
+
 		JButton btnNewButton = new JButton("Mark As Available");
 		btnNewButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				markCarAsAvailable();
 			}
 		});
-		btnNewButton.setForeground(new Color(255, 255, 255));
-		btnNewButton.setBackground(new Color(30, 144, 255));
+
 		btnNewButton.setBounds(194, 476, 166, 23);
 		frame.getContentPane().add(btnNewButton);
 	}

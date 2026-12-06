@@ -5,7 +5,7 @@ import java.awt.*;
 
 public class RentPanel {
 
-	public JFrame frame;
+	private JFrame frame;
 
 	private JTextField txtCarId;
 	private JTextField txtCustId;
@@ -24,7 +24,7 @@ public class RentPanel {
 	public static void main(String[] args) {
 		EventQueue.invokeLater(() -> {
 			RentPanel window = new RentPanel();
-			window.frame.setVisible(true);
+			window.showWindow();
 		});
 	}
 
@@ -32,6 +32,10 @@ public class RentPanel {
 		initialize();
 		loadCustomers();
 		loadAvailableCars();
+	}
+
+	public void showWindow() {
+		frame.setVisible(true);
 	}
 
 	private void loadCustomers() {
@@ -182,7 +186,6 @@ public class RentPanel {
 		panel.add(txtCustId);
 
 		JButton btnBook = new JButton("Book now");
-		btnBook.setForeground(Color.BLACK);
 		btnBook.setBounds(65, 122, 110, 23);
 		btnBook.addActionListener(e -> bookCar());
 		panel.add(btnBook);
@@ -190,12 +193,11 @@ public class RentPanel {
 
 	private void initializeBackButton() {
 		JButton btnBack = new JButton("Back");
-		btnBack.setForeground(Color.BLACK);
 		btnBack.setBounds(10, 454, 89, 23);
 
 		btnBack.addActionListener(e -> {
 			dashboard window = new dashboard();
-			window.frame.setVisible(true);
+			window.showWindow();
 			frame.dispose();
 		});
 

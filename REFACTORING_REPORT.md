@@ -359,4 +359,68 @@ All 13 automated tests passed successfully.
 - Replaced direct access to JFrame attributes with method calls.
 - Removed hardcoded button colors to improve compatibility with platform-specific Swing appearance.
 - Preserved existing application functionality and navigation.
-- 
+
+
+## 7. After-Refactoring Metrics
+
+The final application was analysed using MetricsReloaded.
+
+### 7.1 Class Complexity
+
+![Class complexity](screenshots/after-class-complexity.png)
+
+### 7.2 Method Complexity
+
+![Method complexity](screenshots/after-method-complexity.png)
+
+### 7.3 Project Complexity
+
+![Project complexity](screenshots/after-project-complexity.png)
+
+### 7.4 Method Lines of Code
+
+![Method LOC](screenshots/after-method-loc.png)
+
+### 7.5 Class Lines of Code
+
+![Class LOC](screenshots/after-class-loc.png)
+
+### 7.6 Project Lines of Code
+
+![Project LOC](screenshots/after-project-loc.png)
+
+## 8. Before and After Comparison
+
+| Metric | Before | After |
+|---|---:|---:|
+| Java source LOC | 978 | 1430 |
+| Average class LOC | 180.80 | 94.57 |
+| Average cyclomatic complexity | 2.32 | 1.94 |
+| Total cyclomatic complexity | 51 | 155 |
+| Average WMC | 9.40 | 8.86 |
+| CarsPanel.initialize() LOC | 245 | 138 |
+| RentPanel.initialize() LOC | 90 | 10 |
+| CustomerPanel.initialize() LOC | 198 | 207 |
+| Duplicated connection methods | 3 | 0 |
+
+### 8.1 Results Analysis
+
+The average class size decreased by 47.7%, while
+the average cyclomatic complexity decreased by 16.4%.
+
+The initialization methods of CarsPanel and RentPanel
+were significantly reduced through method extraction
+and separation of responsibilities.
+
+The total code size and total cyclomatic complexity
+increased alongside the introduction of new classes,
+validation logic, authentication and booking safeguards.
+
+Database access and business logic are now separated
+from presentation logic, improving maintainability
+and testability.
+
+### 8.2 Remaining Limitations
+
+As we can see, CustomerPanel.initialize() remains relatively long
+and could benefit from further method extraction.

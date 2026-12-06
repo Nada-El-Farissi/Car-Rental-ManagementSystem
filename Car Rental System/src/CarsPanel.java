@@ -139,7 +139,7 @@ public class CarsPanel {
 		} catch (NumberFormatException e) {
 			JOptionPane.showMessageDialog(frame,
 					"Please enter a valid cost per day.");
-		} catch (IllegalStateException e) {
+		} catch (IllegalArgumentException | IllegalStateException e) {
 			JOptionPane.showMessageDialog(frame, e.getMessage());
 		}
 	}
@@ -169,7 +169,7 @@ public class CarsPanel {
 		} catch (NumberFormatException e) {
 			JOptionPane.showMessageDialog(frame,
 					"Please enter a valid car ID and cost per day.");
-		} catch (IllegalStateException e) {
+		} catch (IllegalArgumentException | IllegalStateException e) {
 			JOptionPane.showMessageDialog(frame, e.getMessage());
 		}
 	}

@@ -26,7 +26,7 @@ public class Car {
         this.brand = brand;
         this.model = model;
         this.status = status;
-        this.costPerDay = costPerDay;
+        setCostPerDay(costPerDay);
         this.customerId = customerId;
         this.lastRentDate = lastRentDate;
         this.renterName = renterName;
@@ -81,6 +81,11 @@ public class Car {
     }
 
     public void setCostPerDay(Integer costPerDay) {
+        if (costPerDay != null && costPerDay <= 0) {
+            throw new IllegalArgumentException(
+                    "Cost per day must be positive.");
+        }
+
         this.costPerDay = costPerDay;
     }
 

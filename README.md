@@ -110,10 +110,11 @@ The separate test database prevents automated tests from modifying actual applic
 ### Test results
 
 - Authentication unit tests: 4 passed.
+- Car validation unit tests: 3 passed.
 - Customer repository integration tests: 2 passed.
 - Car and rental repository integration tests: 4 passed.
-- Total: 10 tests passed, with no failures, errors or skipped tests.
-
+- Total: 13 tests passed, with no failures, errors
+  or skipped tests.
 ## Continuous Integration
 
 The project uses GitHub Actions to automatically build and test the application on every push to the main branch and every pull request targeting main.

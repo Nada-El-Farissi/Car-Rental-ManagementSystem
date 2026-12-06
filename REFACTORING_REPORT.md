@@ -333,3 +333,21 @@ All nine automated tests passed without failures, errors or skipped tests.
 Added an integration test covering successful booking, invalid customer ID rejection, repeated booking prevention and car return.
 
 All ten automated tests passed locally, and Maven successfully packaged the application without the rs2xml dependency.
+
+### 6.9 Test-Driven Development and Test Coverage
+
+TDD was applied to rental price validation by writing
+JUnit tests before implementing the validation logic.
+
+The tests cover positive, negative and zero rental
+prices using equivalence partitioning and boundary
+value testing.
+
+The validation logic was then implemented in the Car
+class to satisfy the tests.
+
+The automated test suite covers authentication,
+customer management, car management, rental operations
+and price validation.
+
+All 13 automated tests passed successfully.

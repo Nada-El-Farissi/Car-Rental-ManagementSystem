@@ -1,165 +1,233 @@
-# Car-Rental-ManagementSystem
-A Car Rental Management System built in Eclipse IDE using JAVA Swing and MYSQL
 
+# Car Rental Management System
 
-> This project was built using JavaSE 15 and has a compiler compliance level of JavaSE 11.
+A desktop application developed using Java Swing and MySQL for managing customers, vehicles and rental operations.
 
+This project was refactored as part of the Software Engineering course at Mohammed VI Polytechnic University.
 
-## How to install
+- [Original project by Aivan Tuquero](https://github.com/aivantuquero/Car-Rental-ManagementSystem)
+- [Refactoring documentation and metrics](REFACTORING_README.md)
 
-1. Clone the original project using: `https://github.com/aivantuquero/Car-Rental-ManagementSystem.git`. 
+## Technologies
 
-Clone the refactored project using: `https://github.com/Nada-El-Farissi/Car-Rental-ManagementSystem.git`.
+- Java 17
+- Java Swing
+- MySQL
+- Maven
+- BCrypt
+- JUnit
+- Docker Compose
+- GitHub Actions
 
-2. Create a MySQL database named `rentcar_db` and import the `dumpFile.sql` file located in `Car Rental System/database`.
+## Installation
 
-   Configure the following environment variables in IntelliJ IDEA under Run → Edit Configurations, in the run configuration used to launch the application:
+### Prerequisites
 
-    - DB_USER: your MySQL username.
-    - DB_PASSWORD: your MySQL password.
+- Java 17
+- Maven
+- IntelliJ IDEA
+- MySQL or Docker
 
-   The database connection is now managed by the DatabaseConnection class. No modification of the Java source code is required.
+### 1. Clone the repository
 
+```bash
+git clone https://github.com/Nada-El-Farissi/Car-Rental-ManagementSystem.git
+cd Car-Rental-ManagementSystem
+```
 
-3. Make sure Java 17 and Maven are installed.
+### 2. Open and build the project
 
-4. Open the project in IntelliJ IDEA and load it as a Maven project using the `pom.xml` file.
+Open the project in IntelliJ IDEA using the `pom.xml` file.
 
-5. Run `mvn compile` from the project root to build the application.
+Run the following command from the project root:
 
-   Maven manages all required project dependencies.
-   No manual JAR configuration is required.
+```bash
+mvn compile
+```
 
+Maven automatically manages the required dependencies. No manual JAR configuration is necessary.
 
+### 3. Configure the database
 
-## How to use
+Choose one of the following database setup options.
+
+#### Option A — Local MySQL
+
+Create a MySQL database named `rentcar_db` and import:
+
+`Car Rental System/database/dumpFile.sql`
+
+In IntelliJ IDEA, go to Run → Edit Configurations and configure the following environment variables for `AdminSetup` and `login`:
+
+| Variable | Value |
+|---|---|
+| DB_USER | Your MySQL username |
+| DB_PASSWORD | Your MySQL password |
+| DB_URL | jdbc:mysql://localhost/rentcar_db |
+
+The database connection is managed by the `DatabaseConnection` class. No Java source code modification is required.
+
+#### Option B — Docker (Recommended)
+
+Make sure Docker is installed and running.
+
+Copy the environment configuration template:
+
+```bash
+cp .env.example .env
+```
+
+Replace the placeholder values in `.env` with your chosen passwords.
+
+Start the database:
+
+```bash
+docker compose up -d
+```
+
+The database and its tables are automatically initialized during the first container startup.
+
+Configure the following environment variables in the IntelliJ run configurations for `AdminSetup` and `login`:
+
+| Variable | Value |
+|---|---|
+| DB_URL | jdbc:mysql://localhost:3307/rentcar_db |
+| DB_USER | carrental |
+| DB_PASSWORD | The MYSQL_PASSWORD value defined in .env |
+
+The `.env` file is excluded from version control to protect database credentials.
+
+To stop the database:
+
+```bash
+docker compose down
+```
+
+Database records are preserved through a persistent Docker volume.
+
+Do not use `docker compose down -v` unless you intentionally want to delete the stored database data.
+
+## Running the Application
 
 ### Initial administrator setup
 
 For a new database installation:
 
-1. Configure DB_USER and DB_PASSWORD in the IntelliJ run configuration for AdminSetup.
-2. Run `AdminSetup.java`.
-3. Choose an administrator username and a strong password.
+1. Run `AdminSetup.java` with the configured environment variables.
+2. Choose an administrator username and password.
 
 The password is hashed using BCrypt before being stored in the database.
 
-### Running the application
+Administrator setup is only required when creating an account.
 
-1. Run `login.java`.
-2. Enter the administrator credentials created during the initial setup.
+### Login
+
+1. Run `login.java` with the configured environment variables.
+2. Enter the administrator credentials.
 3. After successful authentication, the dashboard opens.
 
-Administrator setup is only required when creating an account, not every time the application is launched.
-     
-# Features
+## Features
 
+### Dashboard
 
-## The dashboard
-
-![image](https://user-images.githubusercontent.com/54162088/121797234-8e7e6f00-cc51-11eb-9f26-65e7bd50e325.png)
-
--The dashboard features three buttons namely, Manage Customers, Manage Cars, and Rent a car.
+Provides access to customer management, car management and rental operations.
 
 ### Manage Customers
-![image](https://user-images.githubusercontent.com/54162088/121797475-ebc6f000-cc52-11eb-8c9c-79c3a68fac43.png)
 
--This section of the system is where you access and register your customers.
+- Register customers.
+- Search and display customer information.
+- Update customer information.
+- Delete customers.
 
 ### Manage Cars
-![image](https://user-images.githubusercontent.com/54162088/121797503-2df03180-cc53-11eb-80f4-65fd2facbbad.png)
 
--This section of the system overlooks the whole system by showing all cars and their renter's name (if booked). This is also where you mark cars as available if the renter has given them back. This process can be done by searching the Car ID and clicking "Mark As Available"
+- Register, search, update and delete vehicles.
+- Display vehicle availability and renter information.
+- Mark returned vehicles as available.
+- Validate daily rental prices.
 
--You can also register, delete, and edit cars in this section.
+### Rent a Car
 
-### Rent A Car
-![image](https://user-images.githubusercontent.com/54162088/121798447-08febd00-cc59-11eb-86e8-30a7a28ab889.png)
+- Display registered customers and available vehicles.
+- Book a vehicle using the customer ID and car ID.
+- Prevent booking vehicles that are no longer available.
 
--This section lets you book a car by choosing the customer ID and the desired car from the available cars.
--The right table only shows the available cars.
-
--*A project by Aivan Tuquero*
-
-## Running Automated Tests
+## Automated Testing
 
 The project uses JUnit for unit and integration testing.
 
 ### Unit tests
 
-Run the following command from the project root:
+Run:
 
-`mvn test`
+```bash
+mvn test
+```
 
-Database integration tests are skipped if the test database is not configured.
+Database integration tests are skipped when the required test database configuration is absent.
 
 ### Integration tests
 
-1. Create a separate MySQL database named `rentcar_test_db`.
-2. Import `Car Rental System/database/dumpFile.sql` into this database.
-3. Configure the following environment variables in the terminal:
+Create a separate MySQL database named `rentcar_test_db` and import `Car Rental System/database/dumpFile.sql`.
 
-   - `DB_URL=jdbc:mysql://localhost/rentcar_test_db`
-   - `DB_USER`: your MySQL username.
-   - `DB_PASSWORD`: your MySQL password.
+Configure the following environment variables in the terminal:
 
-4. Run `mvn test`.
+| Variable | Value |
+|---|---|
+| DB_URL | jdbc:mysql://localhost/rentcar_test_db |
+| DB_USER | Your MySQL username |
+| DB_PASSWORD | Your MySQL password |
 
-The separate test database prevents automated tests from modifying actual application data.
+Run:
+
+```bash
+mvn clean test
+```
+
+The separate test database prevents automated tests from modifying application data.
 
 ### Test results
 
-- Authentication unit tests: 4 passed.
-- Car validation unit tests: 3 passed.
-- Customer repository integration tests: 2 passed.
-- Car and rental repository integration tests: 4 passed.
-- Total: 13 tests passed, with no failures, errors
-  or skipped tests.
+| Test category | Passed tests |
+|---|---:|
+| Authentication unit tests | 4 |
+| Car validation unit tests | 3 |
+| Customer repository integration tests | 2 |
+| Car repository and rental integration tests | 4 |
+| **Total** | **13** |
+
+All 13 automated tests passed with zero failures, errors or skipped tests when the test database was configured.
+
 ## Continuous Integration
 
-The project uses GitHub Actions to automatically build and test the application on every push to the main branch and every pull request targeting main.
+GitHub Actions automatically builds and tests the application on every push to the main branch and every pull request targeting main.
 
 The pipeline:
-- Configures Java 17.
-- Starts an isolated MySQL container.
-- Initializes the test database.
-- Builds the application using Maven.
-- Executes unit and integration tests.
 
-The initial pipeline execution completed successfully, with all six automated tests passing.
-After the car management refactoring, the CI pipeline
-successfully executed all nine automated tests.
+1. Configures Java 17.
+2. Starts an isolated MySQL container.
+3. Initializes the test database.
+4. Builds the application and executes the automated tests.
 
-The workflow configuration is available in `.github/workflows/ci.yml`.
+The pipeline uses:
 
-## Alternative Database Setup Using Docker
+```bash
+mvn -B clean verify
+```
 
-The project supports running MySQL inside a Docker container.
+- [Workflow configuration](.github/workflows/ci.yml)
+- [GitHub Actions results](https://github.com/Nada-El-Farissi/Car-Rental-ManagementSystem/actions)
 
-Prerequisites:
-- Docker Desktop
-- Docker Compose
+## Refactoring Documentation
 
-1. Copy the `.env.example` file to a new file named `.env` at the project root:
-   ```bash
-   cp .env.example .env
-   ```
-   Replace the placeholder values with your chosen passwords.
-   The `.env` file is excluded from Git to protect database credentials.
-2. Start the database using `docker compose up -d`.
+The identified problems, applied design principles, Facade design pattern, refactoring decisions and before/after software metrics are documented in:
 
-3. Configure the following environment variables in the IntelliJ run configurations for `AdminSetup` and `login`:
+[REFACTORING_README.md](REFACTORING_README.md)
 
-   - `DB_URL=jdbc:mysql://localhost:3307/rentcar_db`
-   - `DB_USER=carrental`
-   - `DB_PASSWORD`: the value of MYSQL_PASSWORD defined in `.env`.
+## Credits
 
-4. Run `AdminSetup.java` once to create an administrator account.
+Original application developed by Aivan Tuquero.
 
-5. Run `login.java` to use the application normally.
+Refactored by Nada El Farissi as part of the Software Engineering course, College of Computing, Mohammed VI Polytechnic University.
 
-The database and its tables are automatically initialized during the first container startup.
-
-To stop and remove the container, run `docker compose down`. Database records are preserved through a persistent Docker volume.
-
-Do not use `docker compose down -v` unless you intentionally want to delete the stored database data.
+Academic year 2026–2027.
